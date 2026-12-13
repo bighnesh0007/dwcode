@@ -225,6 +225,25 @@ describe("public profile privacy", () => {
     });
     expect(res.body.data.activityData).toHaveLength(30);
   });
+
+  it("dashboard streak is not capped at the 30-day activity window", async () => {
+    await UserProfile.create({ userId: "user_a", username: "alice" });
+    await problem("p1", "Easy");
+    const p = await Problem.findOne({ slug: "p1" });
+    const day = 24 * 60 * 60 * 1000;
+    // One submission a day for the last 40 days, today included.
+    await Submission.insertMany(
+      Array.from({ length: 40 }, (_, i) => ({
+        problemId: p!._id, problemSlug: "p1", userId: "user_a", userName: "Ada", code: "x",
+        status: "Attempted", createdAt: new Date(Date.now() - i * day),
+      })),
+    );
+    const res = await request(app()).get("/api/v1/profile").set(as("user-a"));
+    expect(res.body.data.streak).toBe(40);
+    // The public profile already counted every day; the two must agree.
+    const pub = await request(app()).get("/api/v1/profile/u/alice");
+    expect(pub.body.data.streak).toBe(40);
+  });
 });
 
 describe("coins", () => {

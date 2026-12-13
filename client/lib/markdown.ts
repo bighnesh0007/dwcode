@@ -33,8 +33,19 @@ function safeHttpUrl(raw: string): string | null {
     }
 }
 
+// Code is stashed behind placeholders before any other pass runs, so the
+// emphasis, heading and paragraph rules never touch it. Without this,
+// `payload map $ * 2 * 3` lost its asterisks to <em>, a `# comment` line became
+// a heading, and a blank line split a <pre> across two paragraphs.
+const STASH = "\u0000";
+
 export function renderMarkdown(md: string): string {
+    const stash: string[] = [];
+    const keep = (html: string) => `${STASH}${stash.push(html) - 1}${STASH}`;
+
     const body = md
+        // NUL never belongs in text and would collide with the placeholders.
+        .replace(/\u0000/g, "")
         // Escape HTML before applying any markdown. Quotes MUST be included —
         // see the security note above.
         .replace(/&/g, "&amp;")
@@ -43,8 +54,11 @@ export function renderMarkdown(md: string): string {
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;")
         // Fenced code blocks before inline code so backticks inside don't clash.
-        .replace(/```[\w]*\n([\s\S]*?)```/g, "<pre class='bg-muted rounded-lg p-4 text-sm font-mono overflow-x-auto my-3'><code>$1</code></pre>")
-        .replace(/`([^`]+)`/g, "<code class='bg-muted px-1 py-0.5 rounded text-sm font-mono'>$1</code>")
+        // A <pre> cannot sit inside a <p>, so close the paragraph around it.
+        .replace(/```[\w]*\n([\s\S]*?)```/g, (_m, code: string) =>
+            keep(`</p><pre class='bg-muted rounded-lg p-4 text-sm font-mono overflow-x-auto my-3'><code>${code}</code></pre><p class='mb-3'>`))
+        .replace(/`([^`\n]+)`/g, (_m, code: string) =>
+            keep(`<code class='bg-muted px-1 py-0.5 rounded text-sm font-mono'>${code}</code>`))
         .replace(/^### (.+)$/gm, "<h3 class='text-base font-semibold mt-5 mb-2'>$1</h3>")
         .replace(/^## (.+)$/gm, "<h2 class='text-lg font-bold mt-6 mb-2'>$1</h2>")
         .replace(/^# (.+)$/gm, "<h1 class='text-xl font-bold mt-6 mb-3'>$1</h1>")
@@ -67,6 +81,7 @@ export function renderMarkdown(md: string): string {
         })
         .replace(/^[-*] (.+)$/gm, "<li class='ml-4 list-disc'>$1</li>")
         .replace(/\n\n/g, "</p><p class='mb-3'>")
-        .replace(/\n/g, "<br/>");
-    return `<p class='mb-3'>${body}</p>`;
+        .replace(/\n/g, "<br/>")
+        .replace(new RegExp(`${STASH}(\\d+)${STASH}`, "g"), (_m, i: string) => stash[Number(i)] ?? "");
+    return `<p class='mb-3'>${body}</p>`.replace(/<p class='mb-3'>(<br\/>)*<\/p>/g, "");
 }

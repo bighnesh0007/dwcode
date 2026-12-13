@@ -108,7 +108,7 @@ describe("POST /api/v1/submissions", () => {
     expect(await Submission.countDocuments()).toBe(0);
   });
 
-  it("grades on the server, records the verdict, and pays first-solve + difficulty coins once", async () => {
+  it("grades on the server, records the verdict, and pays first-solve + difficulty coins only on the first solve", async () => {
     const a = app();
     const { job } = await submitAndWait(a, "user-a", { problemId, code: IDENTITY });
     expect(job.result.status).toBe("Accepted");
@@ -126,7 +126,7 @@ describe("POST /api/v1/submissions", () => {
 
     const second = await submitAndWait(a, "user-a", { problemId, code: IDENTITY });
     expect(second.job.result.rewards).toMatchObject({ dailyBonus: 0, unlocked: [] });
-    expect((await UserCoins.findOne({ userId: "user_a" }).lean())?.balance).toBe(COIN_RULES.firstSolve + 2 * bonus + daily);
+    expect((await UserCoins.findOne({ userId: "user_a" }).lean())?.balance).toBe(COIN_RULES.firstSolve + bonus + daily);
   });
 
   it("records a wrong answer as Attempted and pays nothing", async () => {

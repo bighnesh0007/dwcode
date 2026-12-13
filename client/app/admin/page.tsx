@@ -14,6 +14,7 @@ import Link from "next/link";
 import { AnnouncementEditor } from "@/components/AnnouncementEditor";
 import { EmailTestButton } from "@/components/EmailTestButton";
 import type { Difficulty, ProblemSummary } from "@/lib/types";
+import { DEFAULT_DIFFICULTY, DIFFICULTY_TIERS, difficultyClassName } from "@dwcode/shared";
 
 interface ProblemEdit {
   title: string;
@@ -29,7 +30,7 @@ const emptyManual = {
   input: "{}",
   output: "{}",
   tags: "",
-  difficulty: "Medium",
+  difficulty: DEFAULT_DIFFICULTY,
   category: "Manual",
   starterCode: "%dw 2.0\noutput application/json\n---\n",
   solution: "",
@@ -71,7 +72,7 @@ export default function AdminPage() {
 function AdminPageContent() {
   // AI Generate
   const [isGenerating, setIsGenerating] = useState(false);
-  const [difficulty, setDifficulty] = useState("Medium");
+  const [difficulty, setDifficulty] = useState(DEFAULT_DIFFICULTY);
   const [category, setCategory] = useState("Arrays");
   const [topic, setTopic] = useState("");
   const [generateMsg, setGenerateMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -88,7 +89,7 @@ function AdminPageContent() {
   const [editData, setEditData] = useState<ProblemEdit>({
     title: "",
     description: "",
-    difficulty: "Medium",
+    difficulty: DEFAULT_DIFFICULTY,
     tags: "",
     starterCode: "",
   });
@@ -235,9 +236,7 @@ function AdminPageContent() {
               <Select value={difficulty} onValueChange={(v) => v && setDifficulty(v)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Easy">Easy</SelectItem>
-                  <SelectItem value="Medium">Medium</SelectItem>
-                  <SelectItem value="Hard">Hard</SelectItem>
+                  {DIFFICULTY_TIERS.map((t) => <SelectItem key={t.id} value={t.id}>{t.label}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
@@ -303,9 +302,7 @@ function AdminPageContent() {
               <Select value={manual.difficulty} onValueChange={(v) => v && setManual(m => ({ ...m, difficulty: v }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Easy">Easy</SelectItem>
-                  <SelectItem value="Medium">Medium</SelectItem>
-                  <SelectItem value="Hard">Hard</SelectItem>
+                  {DIFFICULTY_TIERS.map((t) => <SelectItem key={t.id} value={t.id}>{t.label}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
@@ -362,9 +359,7 @@ function AdminPageContent() {
                         <Select value={editData.difficulty} onValueChange={value => value && setEditData((data) => ({ ...data, difficulty: value }))}>
                           <SelectTrigger><SelectValue /></SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="Easy">Easy</SelectItem>
-                            <SelectItem value="Medium">Medium</SelectItem>
-                            <SelectItem value="Hard">Hard</SelectItem>
+                            {DIFFICULTY_TIERS.map((t) => <SelectItem key={t.id} value={t.id}>{t.label}</SelectItem>)}
                           </SelectContent>
                         </Select>
                         <Input value={editData.tags} onChange={e => setEditData((data) => ({ ...data, tags: e.target.value }))} placeholder="Tags (comma separated)" />
@@ -382,7 +377,7 @@ function AdminPageContent() {
                           {p.title}
                         </Link>
                         <div className="flex items-center gap-1.5 mt-1">
-                          <span className={`text-xs ${p.difficulty === "Easy" ? "text-green-500" : p.difficulty === "Medium" ? "text-yellow-500" : "text-red-500"}`}>
+                          <span className={`text-xs ${difficultyClassName(p.difficulty).text}`}>
                             {p.difficulty}
                           </span>
                           {(p.tags || []).slice(0, 2).map((t: string) => (

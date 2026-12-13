@@ -14,11 +14,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArrowLeft, Plus, Sparkles, Loader2, Coins, KeyRound } from "lucide-react";
-import { DIFFICULTIES } from "@dwcode/shared";
+import { DEFAULT_DIFFICULTY, DIFFICULTIES } from "@dwcode/shared";
 
 const EMPTY = {
     title: "", description: "", input: "{}", output: "{}",
-    tags: "", difficulty: "Medium", category: "Arrays",
+    tags: "", difficulty: DEFAULT_DIFFICULTY, category: "Arrays",
     starterCode: "%dw 2.0\noutput application/json\n---\n", solution: "",
 };
 
@@ -34,7 +34,7 @@ export default function CreatePage() {
 
     // AI form
     const [aiKey, setAiKey] = useState("");
-    const [aiDifficulty, setAiDifficulty] = useState("Medium");
+    const [aiDifficulty, setAiDifficulty] = useState(DEFAULT_DIFFICULTY);
     const [aiCategory, setAiCategory] = useState("Arrays");
     const [aiTopic, setAiTopic] = useState("");
     const [generating, setGenerating] = useState(false);
