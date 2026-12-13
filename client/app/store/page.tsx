@@ -17,6 +17,12 @@ import { getErrorMessage } from "@/lib/errors";
 import { apiRequest } from "@/lib/apiClient";
 import type { Cosmetic, StreakFreezeItem } from "@dwcode/shared";
 import { CosmeticsShop } from "@/components/CosmeticsShop";
+import { coinsForAcceptedSubmission, DIFFICULTY_TIERS } from "@dwcode/shared";
+
+// What a first solve pays, from the easiest tier to the hardest.
+const solveCoins = DIFFICULTY_TIERS.map((t) => coinsForAcceptedSubmission(t.id, true));
+const minSolveCoins = Math.min(...solveCoins);
+const maxSolveCoins = Math.max(...solveCoins);
 
 interface StoreResponse {
     items: ThemeSkin[];
@@ -327,7 +333,7 @@ export default function StorePage() {
             )}
 
             <p className="border-t pt-6 text-xs text-muted-foreground">
-                Earn coins by solving problems (5–20 per solve, plus a 10-coin first-solve bonus),
+                Earn coins the first time you solve each problem ({minSolveCoins}–{maxSolveCoins} depending on difficulty),
                 writing blog posts and commenting. See your balance and history on your{" "}
                 <Link href="/profile" className="text-primary underline underline-offset-2">
                     profile

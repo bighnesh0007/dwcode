@@ -27,14 +27,15 @@ export const COIN_RULES = {
 /**
  * Total coins for an accepted submission.
  *
- * Centralised so the client route and any future server-side grader cannot
- * drift — that drift is exactly what let the two sides disagree before REF-01.
+ * Only a user's FIRST Accepted for a problem pays: the first-solve coins plus
+ * the difficulty bonus. A re-solve pays nothing, or one solved problem could
+ * be resubmitted for coins indefinitely.
  */
 export function coinsForAcceptedSubmission(
   difficulty: string,
   isFirstSolve: boolean,
 ): number {
-  return coinRewardFor(difficulty) + (isFirstSolve ? COIN_RULES.firstSolve : 0);
+  return isFirstSolve ? coinRewardFor(difficulty) + COIN_RULES.firstSolve : 0;
 }
 
 export interface RankTier {
