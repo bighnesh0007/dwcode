@@ -50,7 +50,7 @@ export default function ErrorInboxPage() {
         </div>
       </div>
       {error && <p className="text-sm text-red-500">{error}</p>}
-      {!errors ? <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /> : errors.length === 0 ? <p className="text-muted-foreground">{resolved ? "Nothing resolved yet." : "No open errors."}</p> : (
+      {!errors ? (!error && <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />) : errors.length === 0 ? <p className="text-muted-foreground">{resolved ? "Nothing resolved yet." : "No open errors."}</p> : (
         <div className="space-y-3">
           {errors.map((e) => (
             <Card key={e.fingerprint}>

@@ -84,7 +84,7 @@ export default function ReviewQueuePage() {
         </div>
       </div>
       {error && <p className="text-sm text-red-500">{error}</p>}
-      {!items ? <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+      {!items ? (!error && <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />)
         : items.length === 0 ? <p className="text-muted-foreground">Nothing waiting for review.</p>
         : items.map((c) => (
           <Card key={c.id}>

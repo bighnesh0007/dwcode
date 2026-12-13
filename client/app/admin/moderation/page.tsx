@@ -48,7 +48,7 @@ export default function ModerationPage() {
       <div><Link href="/admin" className="text-sm text-muted-foreground hover:underline">← Admin</Link><h1 className="text-2xl font-bold">Moderation</h1>
         <p className="text-sm text-muted-foreground">Hidden content disappears for everyone. Suspended users can still read, but can&apos;t post, comment, submit or buy.</p></div>
       {error && <p className="text-sm text-red-500">{error}</p>}
-      {!data ? <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /> : KINDS.map((k) => (
+      {!data ? (!error && <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />) : KINDS.map((k) => (
         <Card key={k.id}>
           <CardHeader className="pb-2"><CardTitle className="text-base">{k.title}</CardTitle></CardHeader>
           <CardContent className="space-y-3">
