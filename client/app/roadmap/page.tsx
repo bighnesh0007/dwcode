@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
-import { ArrowRight, Compass, GraduationCap, Map as MapIcon } from "lucide-react";
+import { ArrowRight, Compass, GraduationCap, Map as MapIcon, Play } from "lucide-react";
 import { apiRequest } from "@/lib/apiClient";
 import type { LearnerMe } from "@/lib/learningPaths";
 import { Button } from "@/components/ui/button";
@@ -47,6 +47,21 @@ export default function RoadmapsPage() {
           </CardContent>
         </Card>
       )}
+
+      {/* Function Tutorials card */}
+      <Link href="/roadmap/tutorials" className="group block">
+        <Card className="border-primary/30 bg-gradient-to-r from-primary/5 to-primary/10 group-hover:border-primary/60 transition-colors">
+          <CardContent className="flex items-center gap-4 py-5">
+            <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-primary/10 shrink-0">
+              <Play className="w-6 h-6 text-primary" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold flex items-center gap-2">Function Tutorials <ArrowRight className="w-4 h-4" /></p>
+              <p className="text-sm text-muted-foreground">Learn every DataWeave function step by step — with a live compiler to try each one.</p>
+            </div>
+          </CardContent>
+        </Card>
+      </Link>
 
       <div className="grid gap-4 md:grid-cols-3">
         {(roadmaps ?? []).map((r) => (
