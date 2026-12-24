@@ -19,6 +19,7 @@ export interface Tutorial {
 }
 
 export type TutorialCategory =
+  | "Core Concepts"
   | "Array Functions"
   | "Object Functions"
   | "String Functions"
@@ -26,6 +27,7 @@ export type TutorialCategory =
   | "Operators";
 
 export const TUTORIAL_CATEGORIES: TutorialCategory[] = [
+  "Core Concepts",
   "Array Functions",
   "Object Functions",
   "String Functions",
@@ -34,14 +36,247 @@ export const TUTORIAL_CATEGORIES: TutorialCategory[] = [
 ];
 
 export const CATEGORY_DESCRIPTIONS: Record<TutorialCategory, string> = {
-  "Array Functions": "Transform, filter and fold arrays — the backbone of DataWeave.",
-  "Object Functions": "Reshape objects: rename keys, transform pairs, convert to arrays.",
+  "Core Concepts":
+    "Lambdas, local variables, scoping and error handling — the foundations you need before everything else.",
+  "Array Functions":
+    "Transform, filter and fold arrays — the backbone of DataWeave.",
+  "Object Functions":
+    "Reshape objects: rename keys, transform pairs, convert to arrays.",
   "String Functions": "Split, join, search and format text.",
   "Utility Functions": "Type checks, sizing, defaults and coercion.",
   "Operators": "Combine, subtract and compare data structures.",
 };
 
 export const TUTORIALS: Tutorial[] = [
+  // ── Core Concepts ───────────────────────────────────────────────────
+  {
+    slug: "lambda",
+    title: "Lambda (->)",
+    category: "Core Concepts",
+    order: 1,
+    summary: "Write anonymous functions — the building block of every DataWeave transform.",
+    lesson:
+      "A lambda is an anonymous function written with `->`. DataWeave uses lambdas everywhere: `map`, `filter`, `reduce` and most other functions take a lambda as their last argument. The shorthand `$` and `$$` refer to the first and second parameters, but you can name them explicitly for clarity.",
+    syntax: "(param1, param2) -> expression",
+    example: {
+      script: `%dw 2.0
+output application/json
+
+var double = (n) -> n * 2
+var greet = (name) -> "Hello, " ++ name ++ "!"
+---
+{
+  doubled: [1, 2, 3] map double($),
+  greeting: greet("DataWeave"),
+  inline: [10, 20] map (n) -> n + 1
+}`,
+      input: `{}`,
+      expectedOutput: `{
+  "doubled": [2, 4, 6],
+  "greeting": "Hello, DataWeave!",
+  "inline": [11, 21]
+}`,
+    },
+    exercise: {
+      prompt: "Create a lambda stored in a `var` that takes a number and returns its square, then apply it to the array.",
+      script: `%dw 2.0
+output application/json
+
+var square = ___
+---
+payload map square($)`,
+      input: `[2, 3, 4, 5]`,
+      hint: "Use `(n) -> n * n` as the lambda.",
+    },
+    tips: [
+      "`$` is shorthand for the first parameter, `$$` for the second, `$$$` for the third.",
+      "Store lambdas in `var` to reuse them across your transform.",
+      "Lambdas are just values — you can pass them to functions, return them, and store them in variables.",
+    ],
+    seeAlso: ["do", "map", "reduce"],
+  },
+  {
+    slug: "do",
+    title: "do",
+    category: "Core Concepts",
+    order: 2,
+    summary: "Create a local scope with private variables and functions.",
+    lesson:
+      "`do` creates a block scope where you can define local variables with `var`, local functions with `fun`, and even local types with `type`. Everything defined inside the `do` block is invisible outside it. The block returns the value of the expression after `---`.",
+    syntax: "do {\n  var localVar = value\n  fun localFn(x) = expr\n  ---\n  result\n}",
+    example: {
+      script: `%dw 2.0
+output application/json
+---
+payload map (item) -> do {
+  var fullName = item.first ++ " " ++ item.last
+  var initials = upper(item.first[0]) ++ upper(item.last[0])
+  ---
+  {
+    display: fullName,
+    initials: initials,
+    email: lower(item.first) ++ "@example.com"
+  }
+}`,
+      input: `[
+  { "first": "alice", "last": "smith" },
+  { "first": "bob", "last": "jones" }
+]`,
+      expectedOutput: `[
+  {
+    "display": "alice smith",
+    "initials": "AS",
+    "email": "alice@example.com"
+  },
+  {
+    "display": "bob jones",
+    "initials": "BJ",
+    "email": "bob@example.com"
+  }
+]`,
+    },
+    exercise: {
+      prompt: "Use a `do` block to compute the sum and count of the array, then return both plus the average.",
+      script: `%dw 2.0
+output application/json
+---
+do {
+  var total = payload reduce (item, acc = 0) -> acc + item
+  var count = sizeOf(payload)
+  ---
+  {
+    sum: total,
+    count: count,
+    average: ___
+  }
+}`,
+      input: `[10, 20, 30, 40]`,
+      hint: "Use `total / count` to compute the average.",
+    },
+    tips: [
+      "`do` is essential for breaking complex transforms into readable steps.",
+      "Variables inside `do` are only visible within that block — no name collisions.",
+      "You can nest `do` blocks inside each other.",
+    ],
+    seeAlso: ["lambda", "using"],
+  },
+  {
+    slug: "using",
+    title: "using",
+    category: "Core Concepts",
+    order: 3,
+    summary: "Bind local variables inline — a compact alternative to do.",
+    lesson:
+      "`using` lets you define temporary variables inline before an expression. It is more compact than `do` for simple cases. The variables are only visible within the `using` expression.",
+    syntax: "using (localVar = value) expression",
+    example: {
+      script: `%dw 2.0
+output application/json
+---
+payload map (item) ->
+  using (
+    tax = item.price * 0.1,
+    discount = if (item.price > 50) item.price * 0.05 else 0
+  )
+  {
+    name: item.name,
+    price: item.price,
+    tax: tax,
+    discount: discount,
+    total: item.price + tax - discount
+  }`,
+      input: `[
+  { "name": "Book", "price": 20 },
+  { "name": "Laptop", "price": 100 }
+]`,
+      expectedOutput: `[
+  {
+    "name": "Book",
+    "price": 20,
+    "tax": 2.0,
+    "discount": 0,
+    "total": 22.0
+  },
+  {
+    "name": "Laptop",
+    "price": 100,
+    "tax": 10.0,
+    "discount": 5.0,
+    "total": 105.0
+  }
+]`,
+    },
+    exercise: {
+      prompt: "Use `using` to compute the length of each string, then build an object with the word and its length.",
+      script: `%dw 2.0
+output application/json
+---
+payload map (word) ->
+  using (len = ___)
+  { word: word, length: len }`,
+      input: `["hello", "DataWeave", "hi"]`,
+      hint: "Use `sizeOf(word)` to get the length.",
+    },
+    tips: [
+      "`using` is great for one or two temporary variables; prefer `do` for more complex scoping.",
+      "You can bind multiple variables: `using (a = 1, b = 2) a + b`.",
+      "`do` is the newer, more powerful alternative — but `using` is still common in existing code.",
+    ],
+    seeAlso: ["do", "lambda"],
+  },
+  {
+    slug: "try-catch",
+    title: "try / catch",
+    category: "Core Concepts",
+    order: 4,
+    summary: "Handle errors gracefully without crashing your transform.",
+    lesson:
+      "`try` wraps an expression that might fail and returns an object with `success: true` and the `result`, or `success: false` and the `error` message. You can use `try` on its own and inspect the result, or combine it with pattern matching or conditionals to provide fallback values.",
+    syntax: "try(() -> riskyExpression)",
+    example: {
+      script: `%dw 2.0
+output application/json
+---
+payload map (item) -> do {
+  var parsed = try(() -> item as Number)
+  ---
+  {
+    input: item,
+    success: parsed.success,
+    value: if (parsed.success) parsed.result else null,
+    error: if (parsed.success) null else parsed.error.message
+  }
+}`,
+      input: `["42", "hello", "7", "not a number"]`,
+      expectedOutput: `[
+  { "input": "42", "success": true, "value": 42, "error": null },
+  { "input": "hello", "success": false, "value": null, "error": "Cannot coerce String (hello) to Number" },
+  { "input": "7", "success": true, "value": 7, "error": null },
+  { "input": "not a number", "success": false, "value": null, "error": "Cannot coerce String (not a number) to Number" }
+]`,
+    },
+    exercise: {
+      prompt: "Safely parse each date string. Return the parsed date on success, or \"invalid\" on failure.",
+      script: `%dw 2.0
+output application/json
+---
+payload map (d) -> do {
+  var result = try(() -> d as Date)
+  ---
+  if (result.success) (result.result as String)
+  else ___
+}`,
+      input: `["2024-01-15", "not-a-date", "2024-12-25"]`,
+      hint: 'Use `"invalid"` as the fallback value.',
+    },
+    tips: [
+      "`try` returns `{ success: true, result: value }` or `{ success: false, error: { ... } }`.",
+      "Wrap only the risky part — keep the rest of your transform outside `try`.",
+      "Common use cases: type coercion, date parsing, division by zero.",
+    ],
+    seeAlso: ["do", "default"],
+  },
+
   // ── Array Functions ──────────────────────────────────────────────────
   {
     slug: "map",

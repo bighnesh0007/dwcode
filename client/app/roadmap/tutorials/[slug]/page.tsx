@@ -9,9 +9,11 @@ import { useAuth } from "@clerk/nextjs";
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   Check,
   ChevronDown,
   ChevronUp,
+  Code2,
   Copy,
   Eye,
   Lightbulb,
@@ -26,9 +28,10 @@ import {
   getNextTutorial,
   getPrevTutorial,
   getTutorialsByCategory,
+  TUTORIALS,
 } from "@/lib/tutorials";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -276,9 +279,10 @@ export default function TutorialPage() {
 
   const categoryTutorials = getTutorialsByCategory(tutorial.category);
   const currentIdx = categoryTutorials.findIndex((t) => t.slug === slug);
+  const globalIdx = TUTORIALS.findIndex((t) => t.slug === slug);
 
   return (
-    <div key={slug} className="container max-w-4xl mx-auto py-10 px-4 space-y-6">
+    <div key={slug} className="container max-w-4xl mx-auto py-10 px-4 space-y-8">
       {/* Breadcrumb */}
       <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
         <Link href="/roadmap" className="hover:underline">
@@ -293,58 +297,75 @@ export default function TutorialPage() {
       </div>
 
       {/* Header */}
-      <div className="space-y-2">
+      <div className="space-y-3">
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="text-xs">
             {tutorial.category}
           </Badge>
           <span className="text-xs text-muted-foreground">
-            {currentIdx + 1} of {categoryTutorials.length}
+            {currentIdx + 1} of {categoryTutorials.length} in category
+          </span>
+          <span className="text-xs text-muted-foreground">
+            · {globalIdx + 1} of {TUTORIALS.length} overall
           </span>
         </div>
-        <h1 className="text-2xl font-bold font-mono">{tutorial.title}</h1>
-        <p className="text-muted-foreground">{tutorial.summary}</p>
+        <h1 className="text-3xl font-bold font-mono tracking-tight">
+          {tutorial.title}
+        </h1>
+        <p className="text-lg text-muted-foreground">{tutorial.summary}</p>
       </div>
 
-      {/* Lesson */}
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base">How it works</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <p className="text-sm leading-relaxed">{tutorial.lesson}</p>
-          <div className="rounded-md bg-muted/50 p-3">
-            <p className="text-xs font-semibold text-muted-foreground mb-1">
-              Syntax
-            </p>
-            <pre className="font-mono text-sm whitespace-pre-wrap">
-              {tutorial.syntax}
-            </pre>
+      {/* Step 1 — Learn */}
+      <div className="space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center justify-center w-8 h-8 rounded-full bg-blue-500/10 text-blue-500 text-sm font-bold">
+            1
           </div>
-          {tutorial.tips.length > 0 && (
-            <div className="space-y-1">
-              <p className="text-xs font-semibold text-muted-foreground">
-                Tips
+          <h2 className="text-xl font-semibold flex items-center gap-2">
+            <BookOpen className="w-5 h-5 text-blue-500" /> Understand
+          </h2>
+        </div>
+        <Card>
+          <CardContent className="pt-6 space-y-4">
+            <p className="text-sm leading-relaxed">{tutorial.lesson}</p>
+            <div className="rounded-lg bg-muted/50 p-4 border border-muted">
+              <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">
+                Syntax
               </p>
-              <ul className="text-sm space-y-1">
-                {tutorial.tips.map((tip, i) => (
-                  <li key={i} className="flex gap-2">
-                    <span className="text-primary shrink-0">-</span>
-                    {tip}
-                  </li>
-                ))}
-              </ul>
+              <pre className="font-mono text-sm whitespace-pre-wrap">
+                {tutorial.syntax}
+              </pre>
             </div>
-          )}
-        </CardContent>
-      </Card>
+            {tutorial.tips.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                  Tips
+                </p>
+                <ul className="text-sm space-y-1.5">
+                  {tutorial.tips.map((tip, i) => (
+                    <li key={i} className="flex gap-2">
+                      <Lightbulb className="w-3.5 h-3.5 text-yellow-500 shrink-0 mt-0.5" />
+                      <span>{tip}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
 
-      {/* Example — editable compiler */}
-      <div className="space-y-2">
-        <h2 className="text-lg font-semibold flex items-center gap-2">
-          <Play className="w-4 h-4 text-primary" /> Example
-        </h2>
-        <p className="text-sm text-muted-foreground">
+      {/* Step 2 — Example */}
+      <div className="space-y-3">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center justify-center w-8 h-8 rounded-full bg-green-500/10 text-green-500 text-sm font-bold">
+            2
+          </div>
+          <h2 className="text-xl font-semibold flex items-center gap-2">
+            <Code2 className="w-5 h-5 text-green-500" /> Try it
+          </h2>
+        </div>
+        <p className="text-sm text-muted-foreground pl-11">
           Run the example below, then edit it to experiment.
         </p>
         <MiniPlayground
@@ -355,12 +376,17 @@ export default function TutorialPage() {
         />
       </div>
 
-      {/* Exercise */}
-      <div className="space-y-2">
-        <h2 className="text-lg font-semibold flex items-center gap-2">
-          <Lightbulb className="w-4 h-4 text-yellow-500" /> Exercise
-        </h2>
-        <p className="text-sm text-muted-foreground">
+      {/* Step 3 — Exercise */}
+      <div className="space-y-3">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center justify-center w-8 h-8 rounded-full bg-yellow-500/10 text-yellow-500 text-sm font-bold">
+            3
+          </div>
+          <h2 className="text-xl font-semibold flex items-center gap-2">
+            <Play className="w-5 h-5 text-yellow-500" /> Practice
+          </h2>
+        </div>
+        <p className="text-sm text-muted-foreground pl-11">
           {tutorial.exercise.prompt}
         </p>
         <MiniPlayground
