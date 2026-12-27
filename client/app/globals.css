@@ -335,6 +335,36 @@
   --sidebar-ring: oklch(0.79 0.16 165);
 }
 
+/* ── New Year 2027 — midnight blue + champagne gold ── */
+:root[data-skin="new-year-2027"] {
+  --primary: oklch(0.42 0.08 260);
+  --primary-foreground: oklch(0.95 0.03 85);
+  --accent: oklch(0.92 0.04 85);
+  --accent-foreground: oklch(0.38 0.1 85);
+  --ring: oklch(0.65 0.12 85);
+  --chart-1: oklch(0.65 0.12 85);
+  --chart-2: oklch(0.52 0.1 260);
+  --chart-3: oklch(0.72 0.1 75);
+  --sidebar-primary: oklch(0.42 0.08 260);
+  --sidebar-accent: oklch(0.92 0.04 85);
+  --sidebar-accent-foreground: oklch(0.38 0.1 85);
+  --sidebar-ring: oklch(0.65 0.12 85);
+}
+.dark[data-skin="new-year-2027"] {
+  --primary: oklch(0.72 0.12 85);
+  --primary-foreground: oklch(0.15 0.04 260);
+  --accent: oklch(0.22 0.05 260);
+  --accent-foreground: oklch(0.82 0.11 85);
+  --ring: oklch(0.72 0.12 85);
+  --chart-1: oklch(0.72 0.12 85);
+  --chart-2: oklch(0.55 0.08 260);
+  --chart-3: oklch(0.78 0.1 75);
+  --sidebar-primary: oklch(0.72 0.12 85);
+  --sidebar-accent: oklch(0.22 0.05 260);
+  --sidebar-accent-foreground: oklch(0.82 0.11 85);
+  --sidebar-ring: oklch(0.72 0.12 85);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

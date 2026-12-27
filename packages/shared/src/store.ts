@@ -25,7 +25,7 @@ export interface ThemeSkin {
     cost: number;
     /** Small swatch shown on the store card: [primary, accent, surface]. */
     swatch: [string, string, string];
-    category: "Free" | "Classic" | "Vivid" | "Premium";
+    category: "Free" | "Classic" | "Vivid" | "Premium" | "Seasonal";
 }
 
 export const THEME_SKINS: ThemeSkin[] = [
@@ -84,6 +84,14 @@ export const THEME_SKINS: ThemeSkin[] = [
         cost: 250,
         swatch: ["#34d399", "#6ee7b7", "#0b1210"],
         category: "Premium",
+    },
+    {
+        id: "new-year-2027",
+        name: "New Year 2027",
+        description: "Midnight blue and champagne gold. Ring in 2027 in style.",
+        cost: 0,
+        swatch: ["#1a2744", "#d4a94c", "#0d1424"],
+        category: "Seasonal",
     },
 ];
 

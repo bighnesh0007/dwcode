@@ -27,7 +27,7 @@ interface StoreResponse {
     signedIn: boolean;
 }
 
-const CATEGORY_ORDER: ThemeSkin["category"][] = ["Free", "Classic", "Vivid", "Premium"];
+const CATEGORY_ORDER: ThemeSkin["category"][] = ["Seasonal", "Free", "Classic", "Vivid", "Premium"];
 
 /** Miniature preview of a skin's palette, drawn from its swatch colours. */
 function Swatch({ colors }: { colors: ThemeSkin["swatch"] }) {

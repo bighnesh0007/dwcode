@@ -480,15 +480,146 @@ export const CHANGELOG: ChangelogEntry[] = [
         tags: ["guest", "onboarding"],
     },
 
-    // ── In progress ───────────────────────────────────────────────────────────
+    // ── Shipped (2026 Q4) ──────────────────────────────────────────────────
+    {
+        id: "roadmaps-001",
+        date: "2026-12-27",
+        status: "shipped",
+        category: "feature",
+        title: "Guided learning roadmaps",
+        description:
+            "Three structured paths — beginner, integration developer and interview prep — each with short lessons, inline quizzes and problem milestones. A placement quiz recommends the right starting point.",
+        tags: ["learning", "roadmaps", "onboarding"],
+    },
+    {
+        id: "tutorials-001",
+        date: "2026-12-27",
+        status: "shipped",
+        category: "feature",
+        title: "Function tutorials with live compiler",
+        description:
+            "Step-by-step tutorials for every core DataWeave function. Each tutorial has editable examples you can run in the browser — no setup, no copy-pasting.",
+        tags: ["learning", "tutorials", "playground"],
+    },
+    {
+        id: "certification-001",
+        date: "2026-12-27",
+        status: "shipped",
+        category: "feature",
+        title: "MuleSoft certification prep",
+        description:
+            "Mock exams modelled on the MCD Level 1 certification: timed, scored and reviewed question-by-question with explanations.",
+        tags: ["certification", "learning"],
+    },
+    {
+        id: "teams-001",
+        date: "2026-12-27",
+        status: "shipped",
+        category: "feature",
+        title: "Teams",
+        description:
+            "Create or join a team, compete on a team leaderboard, and work through roadmaps together.",
+        tags: ["community", "teams", "gamification"],
+    },
+    {
+        id: "contributions-001",
+        date: "2026-12-27",
+        status: "shipped",
+        category: "feature",
+        title: "Community contributions",
+        description:
+            "Users can propose new problems, quiz questions, and content — reviewed and merged by moderators. Contributors earn coins and a badge.",
+        tags: ["community", "contributions"],
+    },
+    {
+        id: "interview-mode-001",
+        date: "2026-12-27",
+        status: "shipped",
+        category: "feature",
+        title: "Interview mode",
+        description:
+            "Timed coding sessions that simulate a real DataWeave interview — random problems, a countdown timer, and a summary of what you got right.",
+        tags: ["interview", "practice"],
+    },
+    {
+        id: "debugging-arena-001",
+        date: "2026-12-27",
+        status: "shipped",
+        category: "feature",
+        title: "Debugging arena",
+        description:
+            "Broken scripts with intentional bugs — fix them. Each bug is tagged by error class (null handling, precedence, type mismatch) so you learn patterns, not just solutions.",
+        tags: ["debugging", "practice", "learning"],
+    },
+    {
+        id: "daily-challenge-001",
+        date: "2026-12-27",
+        status: "shipped",
+        category: "feature",
+        title: "Daily challenge",
+        description:
+            "A new problem every day, with a streak counter and bonus coins for consistency.",
+        tags: ["gamification", "practice", "engagement"],
+    },
+    {
+        id: "newyear-theme-001",
+        date: "2026-12-27",
+        status: "shipped",
+        category: "feature",
+        title: "New Year 2027 seasonal theme",
+        description:
+            "A free midnight-blue-and-gold accent theme to ring in 2027. Available to everyone through the theme store.",
+        tags: ["themes", "seasonal", "community"],
+    },
     {
         id: "notifications-001",
-        status: "in-progress",
+        date: "2026-12-27",
+        status: "shipped",
         category: "feature",
         title: "In-app notifications",
         description:
             "A notification bell in the navbar that surfaces activity like contest start reminders, new problems, and comment replies.",
         tags: ["notifications", "ux"],
+    },
+    {
+        id: "welcome-onboarding-001",
+        date: "2026-12-27",
+        status: "shipped",
+        category: "feature",
+        title: "Welcome & placement flow",
+        description:
+            "New users answer four quick questions about their role, level, goal and time — DWCode recommends a roadmap and builds a weekly plan.",
+        tags: ["onboarding", "learning"],
+    },
+    {
+        id: "pwa-001",
+        date: "2026-12-27",
+        status: "shipped",
+        category: "feature",
+        title: "Progressive Web App",
+        description:
+            "DWCode is now installable as a PWA with offline problem browsing, a service worker, and a web manifest.",
+        tags: ["pwa", "mobile"],
+    },
+
+    // ── In progress ───────────────────────────────────────────────────────────
+    {
+        id: "engine-upgrade-001",
+        status: "in-progress",
+        category: "improvement",
+        title: "DataWeave engine upgrade (2.12 → 2.13)",
+        description:
+            "Upgrading the compiler's embedded DataWeave runtime from 2.12.2 to the latest 2.13.x for new language features, bug fixes, and broader format support.",
+        tags: ["compiler", "infrastructure"],
+    },
+    {
+        id: "collections-001",
+        status: "in-progress",
+        category: "feature",
+        title: "Problem collections / learning paths",
+        description:
+            "Curated sets of problems grouped by topic (Arrays, Objects, Reduce, Date-Time, XML, CSV) so users can follow a structured learning path beyond the roadmaps.",
+        tags: ["problems", "learning"],
     },
 
     // ── Planned ───────────────────────────────────────────────────────────────
@@ -498,17 +629,8 @@ export const CHANGELOG: ChangelogEntry[] = [
         category: "feature",
         title: "AI-powered hints",
         description:
-            "Ask for a contextual hint on any problem without revealing the full solution. Powered by Gemini.",
+            "Ask for a contextual hint on any problem without revealing the full solution. Powered by Gemini — it sees your code, the error, and the problem constraints.",
         tags: ["ai", "problems"],
-    },
-    {
-        id: "collections-001",
-        status: "planned",
-        category: "feature",
-        title: "Problem collections / learning paths",
-        description:
-            "Curated sets of problems grouped by topic (Arrays, Objects, Reduce, Date-Time…) so users can follow a structured learning path.",
-        tags: ["problems", "learning"],
     },
     {
         id: "discussion-001",
@@ -528,6 +650,78 @@ export const CHANGELOG: ChangelogEntry[] = [
             "An <iframe> embed so any DWCode playground snippet can be embedded directly in blog posts, documentation, or external sites.",
         tags: ["playground", "sharing"],
     },
+    {
+        id: "multi-format-001",
+        status: "planned",
+        category: "feature",
+        title: "Multi-format playground",
+        description:
+            "Switch the playground's input and output MIME types between JSON, XML, CSV, YAML, plain text and NDJSON — all formats the compiler already supports, now exposed in the UI.",
+        tags: ["playground", "formats"],
+    },
+    {
+        id: "leaderboard-seasons-001",
+        status: "planned",
+        category: "feature",
+        title: "Seasonal leaderboards",
+        description:
+            "Quarterly leaderboard resets with seasonal rewards — cosmetics, badges and store credit. Past seasons stay viewable as an archive.",
+        tags: ["leaderboard", "gamification", "community"],
+    },
+    {
+        id: "advanced-roadmap-001",
+        status: "planned",
+        category: "feature",
+        title: "Advanced / Expert roadmap",
+        description:
+            "A fourth roadmap for experienced developers: custom modules, tail recursion, performance patterns, writing your own functions, and real-world integration patterns from production Mule apps.",
+        tags: ["learning", "roadmaps", "advanced"],
+    },
+    {
+        id: "code-review-001",
+        status: "planned",
+        category: "feature",
+        title: "Peer code review",
+        description:
+            "After solving a problem, opt in to review another user's solution and get yours reviewed. Builds community judgment and exposes you to different approaches.",
+        tags: ["community", "learning"],
+    },
 
     // ── Ideas ─────────────────────────────────────────────────────────────────
+    {
+        id: "live-collab-001",
+        status: "idea",
+        category: "feature",
+        title: "Live collaborative playground",
+        description:
+            "Real-time pair programming in the playground — two cursors, one script, shared output. For mentoring sessions and team practice.",
+        tags: ["playground", "collaboration"],
+    },
+    {
+        id: "enterprise-001",
+        status: "idea",
+        category: "feature",
+        title: "Enterprise training dashboard",
+        description:
+            "A workspace for companies to onboard their MuleSoft teams: invite members, assign roadmaps, track progress, and export completion reports.",
+        tags: ["enterprise", "teams", "learning"],
+    },
+    {
+        id: "api-playground-001",
+        status: "idea",
+        category: "feature",
+        title: "API-first playground",
+        description:
+            "A public API endpoint that accepts a DW script and inputs and returns the compiled output — for IDE plugins, CI pipelines, and third-party integrations.",
+        tags: ["api", "playground", "dx"],
+    },
+    {
+        id: "mobile-native-001",
+        status: "idea",
+        category: "feature",
+        title: "Native mobile app",
+        description:
+            "Beyond the PWA — a native mobile experience with push notifications, offline problem solving, and haptic feedback on correct answers.",
+        tags: ["mobile", "pwa"],
+    },
 ];
