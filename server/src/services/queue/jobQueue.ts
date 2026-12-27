@@ -140,10 +140,24 @@ export class BullMqJobQueue<TData extends object, TResult> implements JobQueue<T
   }
 
   async close(): Promise<void> {
+    // Let the worker's connections finish initialising before closing them.
+    // The Worker duplicates its connection for blocking reads, and that
+    // duplicate sends INFO (BullMQ's Redis version check) as it starts. Closed
+    // mid-check, the INFO is rejected with an unhandled "Connection is
+    // closed". Reproduced only under CPU contention, which is why it failed
+    // the server CI job intermittently (7 of 23 recent runs). Bounded, so a
+    // shutdown with Redis down still completes.
+    await Promise.race([
+      Promise.allSettled([this.worker.waitUntilReady(), this.queue.waitUntilReady()]),
+      new Promise((resolve) => setTimeout(resolve, CLOSE_READY_TIMEOUT_MS).unref()),
+    ]);
     await this.worker.close();
     await this.queue.close();
   }
 }
+
+/** How long close() waits for connections still starting up. */
+const CLOSE_READY_TIMEOUT_MS = 5_000;
 
 function parseFailure(reason: string | undefined): { code: string; message: string } {
   try {

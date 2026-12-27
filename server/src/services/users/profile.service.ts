@@ -62,11 +62,10 @@ export class ProfileService {
     const solvedDifficulty = await this.stats.difficultyBySlug([...acceptedSlugs]);
     const solvedBy = countBy(solvedDifficulty.values());
 
-    // The Next.js route built this map from the last 30 days only, so the streak
-    // is bounded by that window. Preserved.
-    const cutoff = new Date(now);
-    cutoff.setDate(cutoff.getDate() - 30);
-    const recentMap = activityMapOf(subs.filter((s) => new Date(s.createdAt) >= cutoff).map((s) => s.createdAt));
+    // Every submission, as the public profile uses. The Next.js route built this
+    // from the last 30 days only, which capped your own streak at 30 while your
+    // public profile showed the real one. last30Days reads only its window.
+    const activity = activityMapOf(subs.map((s) => s.createdAt));
 
     return {
       githubConnected: githubUsername !== null,
@@ -87,8 +86,8 @@ export class ProfileService {
       solved: { total: acceptedSlugs.size, ...withLegacyKeys(solvedBy), byDifficulty: solvedBy },
       attempted,
       bookmarks,
-      streak: streakOf(recentMap, now),
-      activityData: last30Days(recentMap, now),
+      streak: streakOf(activity, now),
+      activityData: last30Days(activity, now),
       recentLog: subs.slice(0, 20).map(logEntry),
     };
   }

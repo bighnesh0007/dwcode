@@ -5,8 +5,10 @@
  *   - the verdict is computed here, from the problem document; the request
  *     carries only { problemId, code, input? } (audit C-4)
  *   - identity comes from the verified token and Clerk, never the body
- *   - coins are paid against this verdict: first solve once, difficulty bonus
- *     on every Accepted
+ *   - coins are paid against this verdict, on a user's FIRST Accepted for a
+ *     problem only: the first-solve coins plus the difficulty bonus. Paying the
+ *     bonus on every Accepted let one solved Expert problem be resubmitted for
+ *     35 coins a time, about 420 a minute at the submission rate limit.
  *
  * And one rule the Next.js route could not keep: when the compiler is
  * unavailable, NOTHING is recorded and no coins move. The job fails, the queue
@@ -88,8 +90,8 @@ export class SubmissionService {
       try {
         if (!(await this.submissions.hasOtherAccepted(cmd.userId, problem.id, saved.id))) {
           await this.coins.award(cmd.userId, COIN_RULES.firstSolve, "first_solve", `First solve: ${problem.slug}`);
+          await this.coins.award(cmd.userId, coinRewardFor(problem.difficulty), "difficulty_bonus", `${problem.difficulty} problem solved`);
         }
-        await this.coins.award(cmd.userId, coinRewardFor(problem.difficulty), "difficulty_bonus", `${problem.difficulty} problem solved`);
       } catch (err) {
         log.error({ err, submissionId: saved.id }, "[submissions] coin award failed");
       }

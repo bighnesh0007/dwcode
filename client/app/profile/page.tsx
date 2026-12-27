@@ -24,6 +24,7 @@ import { getErrorMessage } from "@/lib/errors";
 import { getTier } from "@/lib/ranks";
 import { ApiError, apiRequest } from "@/lib/apiClient";
 import RankAvatar from "@/components/RankAvatar";
+import { DIFFICULTY_TIERS } from "@dwcode/shared";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -35,9 +36,9 @@ interface ProfileData {
     following: number;
     githubConnected?: boolean;
     githubUsername?: string;
-    problems: { total: number; easy: number; medium: number; hard: number; createdByAI: number; createdManually: number };
+    problems: { total: number; easy: number; medium: number; hard: number; byDifficulty?: Record<string, number>; createdByAI: number; createdManually: number };
     submissions: { total: number; accepted: number; acceptanceRate: number };
-    solved: { total: number; easy: number; medium: number; hard: number };
+    solved: { total: number; easy: number; medium: number; hard: number; byDifficulty?: Record<string, number> };
     attempted: number;
     bookmarks: number;
     streak: number;
@@ -548,12 +549,13 @@ export default function ProfilePage() {
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="flex items-center justify-around gap-4">
-                            {[
-                                { label: "Easy", value: data.solved.easy, total: data.problems.easy, color: "text-green-500" },
-                                { label: "Medium", value: data.solved.medium, total: data.problems.medium, color: "text-yellow-500" },
-                                { label: "Hard", value: data.solved.hard, total: data.problems.hard, color: "text-red-500" },
-                            ].map(({ label, value, total, color }) => (
+                        <div className="flex items-center flex-wrap justify-around gap-4">
+                            {DIFFICULTY_TIERS.map((tier) => ({
+                                label: tier.label,
+                                value: data.solved.byDifficulty?.[tier.id] ?? 0,
+                                total: data.problems.byDifficulty?.[tier.id] ?? 0,
+                                color: tier.className.text,
+                            })).map(({ label, value, total, color }) => (
                                 <div key={label} className="flex flex-col items-center gap-1">
                                     <div className="relative">
                                         <ProgressRing value={value} max={total} color={color} size={72} />

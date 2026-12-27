@@ -26,7 +26,7 @@ export function last30Days(map: Record<string, number>, now: Date): ActivityDay[
   const out: ActivityDay[] = [];
   for (let i = 29; i >= 0; i--) {
     const d = new Date(now);
-    d.setDate(d.getDate() - i);
+    d.setUTCDate(d.getUTCDate() - i);
     const key = dayKey(d);
     out.push({ date: key, count: map[key] ?? 0 });
   }
@@ -38,7 +38,7 @@ export function streakOf(map: Record<string, number>, now: Date): number {
   let streak = 0;
   for (let i = 0; i < 365; i++) {
     const d = new Date(now);
-    d.setDate(d.getDate() - i);
+    d.setUTCDate(d.getUTCDate() - i);
     if (map[dayKey(d)]) streak++;
     else if (i > 0) break;
   }

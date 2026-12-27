@@ -100,6 +100,14 @@ export function toAppError(err: unknown): AppError {
     return new BadRequestError("Unsupported request encoding.");
   }
 
+  // ── Express path-param decoding ────────────────────────────────────────────
+  // A malformed percent-escape in the path (`/problems/%E0%A4%A`) makes
+  // Express throw URIError with status 400. Left unmapped it was a 500 —
+  // logged as a server defect — for what is plainly a bad request.
+  if (name === "URIError" && err.status === 400) {
+    return new BadRequestError("Malformed URL.");
+  }
+
   // ── Unknown ────────────────────────────────────────────────────────────────
   return new InternalError(message || "Internal server error.", err);
 }

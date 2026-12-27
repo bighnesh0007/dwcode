@@ -54,7 +54,7 @@ export default function StoreEditorPage() {
       <div><Link href="/admin" className="text-sm text-muted-foreground hover:underline">← Admin</Link><h1 className="text-2xl font-bold">Store editor</h1>
         <p className="text-sm text-muted-foreground">Leave a price empty to use the default. Free items stay free.</p></div>
       {error && <p className="text-sm text-red-500">{error}</p>}
-      {!items ? <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /> : (
+      {!items ? (!error && <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />) : (
         <>
           {groups.map((g) => (
             <section key={g.kind} className="space-y-2">

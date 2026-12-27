@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Play, Send, RotateCcw, Star, Eye, EyeOff, Timer, PauseCircle, PlayCircle, Copy, Check, FileInput } from "lucide-react";
+import { EditorLoading } from "@/components/EditorLoading";
 import Editor from "@monaco-editor/react";
 import { useTheme } from "next-themes";
 import { useAuth } from "@clerk/nextjs";
@@ -28,7 +29,7 @@ import type { AcceptedRewards } from "@dwcode/shared";
 
 export default function Workspace({ problem }: { problem: Problem }) {
   const { resolvedTheme } = useTheme();
-  const { getToken } = useAuth();
+  const { getToken, isSignedIn } = useAuth();
   const editorTheme = useEditorTheme(resolvedTheme);
 
   const [code, setCode] = useState(problem.starterCode || "%dw 2.0\noutput application/json\n---\n");
@@ -196,6 +197,17 @@ export default function Workspace({ problem }: { problem: Problem }) {
     setIsRunning(true);
     setOutputStatus("idle");
     setActiveTab("output");
+    // A stale Run error must not stay attached to "Explain this error".
+    setLastError(null);
+
+    // Submissions are recorded per user. Say so, instead of the API's bare
+    // "Authentication required." under an error heading.
+    if (!isSignedIn) {
+      setIsRunning(false);
+      setOutputStatus("error");
+      setOutput("Sign in to submit.\n\nYou can still use Run to test your code against custom input without an account.");
+      return;
+    }
     setOutput("⏳ Evaluating test cases…");
 
     // ── Solution-copy guard ──────────────────────────────────────────────
@@ -512,7 +524,7 @@ export default function Workspace({ problem }: { problem: Problem }) {
                 </div>
               </div>
               <div className="flex-1 min-h-0">
-                <Editor
+                <Editor loading={<EditorLoading />}
                   height="100%"
                   defaultLanguage="plaintext"
                   theme={editorTheme}
@@ -565,7 +577,7 @@ export default function Workspace({ problem }: { problem: Problem }) {
               <div className="flex-1 min-h-0">
                 {activeTab === "input" && (
                   <div className="h-full">
-                    <Editor
+                    <Editor loading={<EditorLoading />}
                       height="100%"
                       defaultLanguage="json"
                       theme={editorTheme}

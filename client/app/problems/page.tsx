@@ -282,17 +282,27 @@ function ProblemsList() {
                   className={[
                     // Fixed height keeps the Difficulty column aligned all the
                     // way down, regardless of title length or tag count.
-                    "group relative h-14 transition-colors",
-                    // A difficulty-tinted left accent marks work still to do.
-                    // Solved rows lose it entirely so finished work recedes.
-                    "before:absolute before:left-0 before:top-0 before:h-full before:w-[3px] before:transition-opacity",
-                    isSolved
-                      ? "before:opacity-0 hover:bg-muted/20"
-                      : `${accentClass(problem.difficulty)} before:opacity-60 group-hover:before:opacity-100 hover:bg-muted/40`,
+                    "group h-14 transition-colors",
+                    isSolved ? "hover:bg-muted/20" : "hover:bg-muted/40",
                     isAttempted ? "bg-amber-500/[0.04]" : "",
                   ].join(" ")}
                 >
-                  <TableCell className="text-center">
+                  {/*
+                    The difficulty-tinted left accent marks work still to do;
+                    solved rows lose it so finished work recedes. It lives on
+                    the first CELL, not the row: Chromium gives a <tr>'s
+                    ::before a table-cell slot even when absolutely positioned,
+                    which pushed every cell one column right of its header.
+                  */}
+                  <TableCell
+                    className={[
+                      "relative text-center",
+                      "before:absolute before:left-0 before:top-0 before:h-full before:w-[3px] before:transition-opacity",
+                      isSolved
+                        ? "before:opacity-0"
+                        : `${accentClass(problem.difficulty)} before:opacity-60 group-hover:before:opacity-100`,
+                    ].join(" ")}
+                  >
                     <StatusIcon slug={problem.slug} />
                   </TableCell>
                   {/* Long titles truncate rather than wrap, for the same

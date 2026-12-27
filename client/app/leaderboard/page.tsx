@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { DIFFICULTY_TIERS } from "@dwcode/shared";
 import Link from "next/link";
 import Image from "next/image";
 import { useUser } from "@clerk/nextjs";
@@ -22,6 +23,7 @@ interface LeaderboardRow {
     /** Public-profile handle; null when the user never completed profile setup. */
     username: string | null;
     totalSolved: number;
+    byDifficulty?: Record<string, number>;
     easy: number;
     medium: number;
     hard: number;
@@ -161,9 +163,9 @@ export default function LeaderboardPage() {
                                 </Badge>
                             </div>
                             <div className="flex gap-4 text-center text-xs">
-                                <div><p className="font-bold text-green-500 text-lg">{me.easy}</p><p className="text-muted-foreground">Easy</p></div>
-                                <div><p className="font-bold text-yellow-500 text-lg">{me.medium}</p><p className="text-muted-foreground">Medium</p></div>
-                                <div><p className="font-bold text-red-500 text-lg">{me.hard}</p><p className="text-muted-foreground">Hard</p></div>
+                                {DIFFICULTY_TIERS.map((t) => (
+                                    <div key={t.id}><p className={`font-bold text-lg ${t.className.text}`}>{me.byDifficulty?.[t.id] ?? 0}</p><p className="text-muted-foreground">{t.label}</p></div>
+                                ))}
                                 <div><p className="font-bold text-blue-500 text-lg">{me.acceptanceRate}%</p><p className="text-muted-foreground">Acceptance</p></div>
                             </div>
                         </div>
@@ -284,18 +286,12 @@ export default function LeaderboardPage() {
 
                                         {/* Breakdown */}
                                         <div className="hidden md:flex gap-4 text-center text-xs">
-                                            <div>
-                                                <p className="font-bold text-green-500">{row.easy}</p>
-                                                <p className="text-muted-foreground">Easy</p>
-                                            </div>
-                                            <div>
-                                                <p className="font-bold text-yellow-500">{row.medium}</p>
-                                                <p className="text-muted-foreground">Med</p>
-                                            </div>
-                                            <div>
-                                                <p className="font-bold text-red-500">{row.hard}</p>
-                                                <p className="text-muted-foreground">Hard</p>
-                                            </div>
+                                            {DIFFICULTY_TIERS.map((t) => (
+                                                <div key={t.id}>
+                                                    <p className={`font-bold ${t.className.text}`}>{row.byDifficulty?.[t.id] ?? 0}</p>
+                                                    <p className="text-muted-foreground">{t.label}</p>
+                                                </div>
+                                            ))}
                                             <div>
                                                 <p className="font-bold text-blue-400">{row.acceptanceRate}%</p>
                                                 <p className="text-muted-foreground">Acc.</p>

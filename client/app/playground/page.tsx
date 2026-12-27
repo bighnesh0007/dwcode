@@ -2,6 +2,7 @@
 
 import { apiRequest } from "@/lib/apiClient";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { EditorLoading } from "@/components/EditorLoading";
 import Editor, { type OnMount } from "@monaco-editor/react";
 import { useTheme } from "next-themes";
 import {
@@ -408,7 +409,7 @@ export default function PlaygroundPage() {
   // Opt-in (off by default): re-run after the user stops typing. Deliberately keyed
   // on script/files content only, so toggling panels or settings does not fire a run.
   const scriptSignature = useMemo(
-    () => `${script} ${files.map((f) => `${f.name}:${f.language}:${f.content}`).join(" ")}`,
+    () => `${script}\u0000${files.map((f) => `${f.name}:${f.language}:${f.content}`).join("\u0000")}`,
     [script, files],
   );
   const hasMountedRef = useRef(false);
@@ -830,7 +831,7 @@ export default function PlaygroundPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     {activeFile && (
-                      <Editor height="100%"
+                      <Editor loading={<EditorLoading />} height="100%"
                         language={activeFile.language === "yaml" ? "yaml"
                           : activeFile.language === "xml" ? "xml"
                             : activeFile.language === "csv" || activeFile.language === "text"
@@ -883,7 +884,7 @@ export default function PlaygroundPage() {
                 <Badge variant="outline" className="ml-2 py-0 text-[10px]">DWL</Badge>
               </div>
               <div className="min-h-0 flex-1">
-                <Editor height="100%" language="dataweave" theme={editorTheme}
+                <Editor loading={<EditorLoading />} height="100%" language="dataweave" theme={editorTheme}
                   value={script} onMount={handleEditorMount}
                   onChange={(v) => setScript(v ?? "")}
                   options={editorOptions}

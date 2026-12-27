@@ -33,7 +33,7 @@ export default function AuditPage() {
     <div className="container max-w-5xl mx-auto py-10 px-4 space-y-6">
       <div><Link href="/admin" className="text-sm text-muted-foreground hover:underline">← Admin</Link><h1 className="text-2xl font-bold">Audit log</h1></div>
       {error && <p className="text-red-500">{error}</p>}
-      {!entries ? <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /> : entries.length === 0 ? <p className="text-muted-foreground">No admin actions yet.</p> : (
+      {!entries ? (!error && <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />) : entries.length === 0 ? <p className="text-muted-foreground">No admin actions yet.</p> : (
         <table className="w-full text-sm">
           <thead><tr className="text-left text-muted-foreground"><th className="py-1">When</th><th>Who</th><th>Action</th><th>Target</th><th>Detail</th></tr></thead>
           <tbody>

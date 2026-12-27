@@ -42,7 +42,7 @@
     "helmet": "^8.0.0",
     "ioredis": "^5.11.1",
     "lru-cache": "^11.0.0",
-    "mongoose": "9.12.1",
+    "mongoose": "9.13.4",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
     "rate-limit-redis": "^4.3.1",
