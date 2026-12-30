@@ -9,6 +9,7 @@ import { buildCommunity2Domain } from "./community2.ts";
 import { buildContributionDomain } from "./contribute.ts";
 import { buildOpsDomain } from "./ops.ts";
 import { buildLearningDomain } from "./learning.ts";
+import { buildPuzzlesDomain } from "./puzzles.ts";
 import { buildPracticeDomain } from "./practice.ts";
 import { buildProblemsDomain } from "./problems.ts";
 import type { DomainDeps, DomainModule } from "./types.ts";
@@ -29,5 +30,6 @@ export function buildDomains(deps: DomainDeps): DomainModule[] {
     ...buildContributionDomain(deps),
     ...buildCommunity2Domain(deps),
     ...buildOpsDomain(deps),
+    ...buildPuzzlesDomain(deps),
   ];
 }

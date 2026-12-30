@@ -1,0 +1,373 @@
+[
+  {
+    "title": "Database Polling Pattern",
+    "slug": "connector-database-polling",
+    "category": "connectors",
+    "type": "multiple-choice",
+    "difficulty": "Easy",
+    "tags": ["database", "scheduler"],
+    "mcdObjectives": ["mcd1-identify-connector-types"],
+    "scenario": "A company needs to check a PostgreSQL table for new orders every 5 minutes and send each order to a downstream API. Which two connectors should start this flow?",
+    "options": [
+      { "id": "a", "label": "HTTP Listener + Database", "description": "Listen for requests and query the database" },
+      { "id": "b", "label": "Scheduler + Database", "description": "Trigger on a schedule and query the database", "isCorrect": true },
+      { "id": "c", "label": "File + Database", "description": "Watch for file changes and query the database" },
+      { "id": "d", "label": "Database + Database", "description": "Chain two database operations" }
+    ],
+    "explanation": "A Scheduler triggers the flow every 5 minutes, and a Database connector (Select operation) queries for new orders. An HTTP Listener would wait for inbound requests instead of polling. The Scheduler + Database combination is the standard polling pattern in MuleSoft.",
+    "timeLimitSeconds": 30
+  },
+  {
+    "title": "Salesforce Event Listener",
+    "slug": "connector-salesforce-events",
+    "category": "connectors",
+    "type": "multiple-choice",
+    "difficulty": "Easy",
+    "tags": ["salesforce"],
+    "mcdObjectives": ["mcd1-identify-connector-types"],
+    "scenario": "You need to trigger a Mule flow every time a new Contact is created in Salesforce. Which connector operation should you use as the flow source?",
+    "options": [
+      { "id": "a", "label": "Salesforce: Query", "description": "Execute a SOQL query on demand" },
+      { "id": "b", "label": "Salesforce: On New/Modified Object", "description": "Subscribe to object creation/modification events", "isCorrect": true },
+      { "id": "c", "label": "HTTP Listener", "description": "Wait for Salesforce to call your endpoint" },
+      { "id": "d", "label": "Scheduler + Salesforce: Query", "description": "Poll Salesforce on a timer" }
+    ],
+    "explanation": "The 'On New/Modified Object' operation is an event source that subscribes to Salesforce streaming events. While polling (option D) would also work, the event-driven approach is more efficient and real-time. HTTP Listener would require Salesforce to push notifications to you, which needs additional Salesforce configuration (Outbound Messages).",
+    "timeLimitSeconds": 30
+  },
+  {
+    "title": "S3 to Salesforce Integration",
+    "slug": "connector-s3-to-salesforce",
+    "category": "connectors",
+    "type": "multi-select",
+    "difficulty": "Medium",
+    "tags": ["amazon-s3", "salesforce", "transform-message"],
+    "mcdObjectives": ["mcd1-identify-connector-types", "mcd2-build-api-implementations"],
+    "scenario": "A CSV file lands in an S3 bucket daily containing new customer records. Each record must be inserted into Salesforce as a Contact. Select ALL connectors/processors needed in this flow.",
+    "options": [
+      { "id": "a", "label": "Amazon S3: On New Object", "description": "Detects when a new file arrives in the bucket", "isCorrect": true },
+      { "id": "b", "label": "Transform Message", "description": "Converts CSV to the Salesforce Contact structure", "isCorrect": true },
+      { "id": "c", "label": "Salesforce: Create", "description": "Creates new Contact records in Salesforce", "isCorrect": true },
+      { "id": "d", "label": "HTTP Listener", "description": "Receives inbound HTTP requests" },
+      { "id": "e", "label": "For Each", "description": "Iterates over each record in the CSV", "isCorrect": true },
+      { "id": "f", "label": "Database: Insert", "description": "Writes records to a relational database" }
+    ],
+    "explanation": "The flow needs: S3 On New Object (trigger), Transform Message (CSV → Salesforce format), For Each (iterate records), and Salesforce Create (insert each Contact). HTTP Listener is for inbound requests, not file events. Database Insert would write to a DB, not Salesforce.",
+    "timeLimitSeconds": 60
+  },
+  {
+    "title": "Basic HTTP API Flow",
+    "slug": "flow-basic-http-api",
+    "category": "flows",
+    "type": "ordering",
+    "difficulty": "Easy",
+    "tags": ["http-listener", "transform-message", "logger"],
+    "mcdObjectives": ["mcd1-describe-flow-components"],
+    "scenario": "Build a simple REST API flow that receives a JSON payload with a user's name, transforms it to a greeting message, logs the result, and returns it. Put these processors in the correct order.",
+    "options": [
+      { "id": "a", "label": "HTTP Listener", "description": "Receives the inbound request" },
+      { "id": "b", "label": "Logger (request)", "description": "Logs the incoming request payload" },
+      { "id": "c", "label": "Transform Message", "description": "Creates the greeting: { \"message\": \"Hello, \" ++ payload.name }" },
+      { "id": "d", "label": "Logger (response)", "description": "Logs the outgoing response" }
+    ],
+    "correctOrder": ["a", "b", "c", "d"],
+    "explanation": "An HTTP Listener must always be first as the flow source. Logging the input before transformation helps with debugging. The Transform creates the greeting, then a final Logger captures the response. The HTTP Listener automatically returns the final payload.",
+    "timeLimitSeconds": 30
+  },
+  {
+    "title": "API-Led Flow with Validation",
+    "slug": "flow-api-led-validation",
+    "category": "flows",
+    "type": "ordering",
+    "difficulty": "Medium",
+    "tags": ["http-listener", "apikit-router", "transform-message", "choice", "database"],
+    "mcdObjectives": ["mcd1-describe-flow-components", "mcd2-build-api-implementations"],
+    "scenario": "Build an API implementation flow: receive an HTTP request, route it through an API spec, validate the payload, check if the user exists in the database, and either create or update them. Arrange these processors.",
+    "options": [
+      { "id": "a", "label": "HTTP Listener", "description": "Receives the request" },
+      { "id": "b", "label": "APIkit Router", "description": "Routes and validates against the RAML spec" },
+      { "id": "c", "label": "Transform Message (extract fields)", "description": "Maps input payload to internal format" },
+      { "id": "d", "label": "Database: Select", "description": "Checks if user already exists" },
+      { "id": "e", "label": "Choice Router", "description": "Branches on whether the user was found" },
+      { "id": "f", "label": "Database: Insert / Update", "description": "Creates or updates the user record" }
+    ],
+    "correctOrder": ["a", "b", "c", "d", "e", "f"],
+    "explanation": "The HTTP Listener is always the entry point. APIkit Router validates the request against your RAML spec before any business logic runs. The Transform maps the input to your internal format. A Database Select checks existence, the Choice Router branches based on the result, and the final Database operation inserts or updates.",
+    "timeLimitSeconds": 45
+  },
+  {
+    "title": "Scatter-Gather Aggregation",
+    "slug": "flow-scatter-gather",
+    "category": "flows",
+    "type": "ordering",
+    "difficulty": "Hard",
+    "tags": ["http-listener", "scatter-gather", "transform-message"],
+    "mcdObjectives": ["mcd2-build-api-implementations"],
+    "scenario": "An experience API must aggregate data from three system APIs (Customers, Orders, Inventory) concurrently and merge the results. Arrange the flow.",
+    "options": [
+      { "id": "a", "label": "HTTP Listener", "description": "Receives the client request" },
+      { "id": "b", "label": "Set Variable (customerId)", "description": "Stores the customer ID for use in each branch" },
+      { "id": "c", "label": "Scatter-Gather", "description": "Calls all three system APIs concurrently" },
+      { "id": "d", "label": "Transform Message (merge)", "description": "Combines results from all three routes into one response" }
+    ],
+    "correctOrder": ["a", "b", "c", "d"],
+    "explanation": "The HTTP Listener receives the request. Set Variable stores the customerId because Scatter-Gather creates separate execution contexts and the original payload isn't shared. Scatter-Gather runs three routes concurrently, and the final Transform merges the results. Setting the variable before Scatter-Gather is critical — inside each route, the payload is independent.",
+    "timeLimitSeconds": 45
+  },
+  {
+    "title": "CONNECTIVITY Error Source",
+    "slug": "debug-connectivity-error",
+    "category": "debugging",
+    "type": "multiple-choice",
+    "difficulty": "Easy",
+    "tags": ["error-handling", "database"],
+    "mcdObjectives": ["mcd1-describe-error-handling"],
+    "scenario": "A flow has: HTTP Listener → Transform Message → Database Insert → Logger. The flow throws `MULE:CONNECTIVITY` at runtime. Which component is most likely the source?",
+    "options": [
+      { "id": "a", "label": "HTTP Listener", "description": "The inbound connection failed" },
+      { "id": "b", "label": "Transform Message", "description": "The DataWeave transformation failed" },
+      { "id": "c", "label": "Database Insert", "description": "The database connection failed", "isCorrect": true },
+      { "id": "d", "label": "Logger", "description": "The logging destination is unavailable" }
+    ],
+    "explanation": "MULE:CONNECTIVITY indicates a connection to an external system failed. The HTTP Listener has already received the request (the flow is running). Transform Message would throw MULE:EXPRESSION or a DataWeave error. The Database Insert is the most likely culprit — the database is unreachable, credentials are wrong, or the connection pool is exhausted. Logger doesn't typically throw connectivity errors.",
+    "timeLimitSeconds": 30
+  },
+  {
+    "title": "Silent Data Loss",
+    "slug": "debug-silent-data-loss",
+    "category": "debugging",
+    "type": "multiple-choice",
+    "difficulty": "Medium",
+    "tags": ["for-each", "set-payload"],
+    "mcdObjectives": ["mcd2-error-handling-strategies"],
+    "scenario": "A flow processes a list of orders: HTTP Listener → For Each (Transform → Salesforce Create) → Set Payload (\"All orders processed\"). The response always says \"All orders processed\" even though some Salesforce creates fail silently. What's wrong?",
+    "options": [
+      { "id": "a", "label": "For Each swallows errors by default", "description": "Errors inside For Each are ignored" },
+      { "id": "b", "label": "The Set Payload overwrites the error", "description": "The final Set Payload hides any error that occurred" },
+      { "id": "c", "label": "On Error Continue in For Each", "description": "An error handler continues the loop on failure, suppressing the error", "isCorrect": true },
+      { "id": "d", "label": "Salesforce Create returns success for duplicates", "description": "Salesforce silently ignores duplicate records" }
+    ],
+    "explanation": "If there is an On Error Continue handler inside or around the For Each scope, failed Salesforce creates are caught and the loop continues. The flow proceeds to Set Payload as if nothing went wrong. The fix is either to change to On Error Propagate (to fail the whole flow) or to add error tracking inside the On Error Continue handler (e.g., incrementing a counter, adding to an error list).",
+    "timeLimitSeconds": 45
+  },
+  {
+    "title": "Wrong Payload Type After Transform",
+    "slug": "debug-wrong-content-type",
+    "category": "debugging",
+    "type": "multiple-choice",
+    "difficulty": "Hard",
+    "tags": ["transform-message", "http-request"],
+    "mcdObjectives": ["mcd2-dataweave-transformations"],
+    "scenario": "A flow calls an external API: HTTP Listener → Transform Message (output application/xml) → HTTP Request (POST to partner API). The partner API returns 400 Bad Request with 'Invalid JSON'. The DataWeave is correct. What's the issue?",
+    "options": [
+      { "id": "a", "label": "HTTP Request defaults to JSON Content-Type", "description": "The connector sends application/json regardless of the payload type" },
+      { "id": "b", "label": "The Transform output is XML but the API expects JSON", "description": "The output directive doesn't match what the partner expects", "isCorrect": true },
+      { "id": "c", "label": "The HTTP Request ignores the payload content type", "description": "The connector strips content type headers" },
+      { "id": "d", "label": "DataWeave always outputs JSON", "description": "The output directive is ignored" }
+    ],
+    "explanation": "The Transform Message outputs application/xml (as the `output` directive says), but the partner API expects JSON. The HTTP Request connector sends the payload with the correct content type (application/xml), and the partner rejects it because it only accepts JSON. Fix: either change the Transform's output to application/json, or add a second Transform before the HTTP Request to convert XML to JSON.",
+    "timeLimitSeconds": 45
+  },
+  {
+    "title": "Simple Transform Output",
+    "slug": "predict-simple-transform",
+    "category": "predict",
+    "type": "multiple-choice",
+    "difficulty": "Easy",
+    "tags": ["transform-message"],
+    "mcdObjectives": ["mcd1-describe-dataweave-basics"],
+    "scenario": "Input payload: `{\"name\": \"Alice\", \"age\": 30}`. A Transform Message applies:\n```dataweave\n%dw 2.0\noutput application/json\n---\n{\n  greeting: \"Hello, \" ++ payload.name,\n  isAdult: payload.age >= 18\n}\n```\nWhat is the output?",
+    "options": [
+      { "id": "a", "label": "{\"greeting\": \"Hello, Alice\", \"isAdult\": true}", "description": "Concatenation and comparison both succeed", "isCorrect": true },
+      { "id": "b", "label": "{\"greeting\": \"Hello, Alice\", \"isAdult\": \"true\"}", "description": "isAdult is a string, not boolean" },
+      { "id": "c", "label": "Error: cannot concatenate String and String", "description": "The ++ operator fails" },
+      { "id": "d", "label": "{\"greeting\": \"Hello, \", \"isAdult\": true}", "description": "payload.name is null" }
+    ],
+    "explanation": "The `++` operator concatenates strings, producing \"Hello, Alice\". The `>=` operator returns a Boolean true (not a string). DataWeave preserves types: 30 >= 18 evaluates to the Boolean `true`, which serialises as `true` in JSON (without quotes).",
+    "timeLimitSeconds": 30
+  },
+  {
+    "title": "Variable Survival Across Flows",
+    "slug": "predict-variable-scope",
+    "category": "predict",
+    "type": "multiple-choice",
+    "difficulty": "Medium",
+    "tags": ["set-variable", "vm"],
+    "mcdObjectives": ["mcd2-build-api-implementations"],
+    "scenario": "Flow A sets a variable `orderId = \"123\"` and then publishes a message to a VM queue. Flow B consumes from that VM queue and tries to log `vars.orderId`. What does Flow B's logger output?",
+    "options": [
+      { "id": "a", "label": "\"123\"", "description": "Variables are passed between flows via VM" },
+      { "id": "b", "label": "null", "description": "Variables don't cross flow boundaries", "isCorrect": true },
+      { "id": "c", "label": "Error: vars.orderId is not defined", "description": "The variable reference throws" },
+      { "id": "d", "label": "\"\"", "description": "Variables are passed but as empty strings" }
+    ],
+    "explanation": "Mule variables (vars) are scoped to the executing flow. When a message is published to a VM queue, only the payload (and optionally attributes) are transferred. Variables do not cross flow boundaries. Flow B starts with a fresh variable scope. To pass the orderId, include it in the payload or use an Object Store.",
+    "timeLimitSeconds": 45
+  },
+  {
+    "title": "Payload After Scatter-Gather",
+    "slug": "predict-scatter-gather-output",
+    "category": "predict",
+    "type": "multiple-choice",
+    "difficulty": "Hard",
+    "tags": ["scatter-gather"],
+    "mcdObjectives": ["mcd2-build-api-implementations"],
+    "scenario": "A Scatter-Gather has two routes:\n- Route 1 returns `{\"source\": \"CRM\", \"count\": 5}`\n- Route 2 returns `{\"source\": \"ERP\", \"count\": 12}`\n\nWhat does `payload` look like immediately after the Scatter-Gather?",
+    "options": [
+      { "id": "a", "label": "[{\"source\": \"CRM\", \"count\": 5}, {\"source\": \"ERP\", \"count\": 12}]", "description": "A simple array of results" },
+      { "id": "b", "label": "{\"0\": {\"payload\": {...}, \"attributes\": {...}}, \"1\": {\"payload\": {...}, \"attributes\": {...}}}", "description": "An object keyed by route index with full Mule messages", "isCorrect": true },
+      { "id": "c", "label": "{\"source\": \"ERP\", \"count\": 12}", "description": "Only the last route's result" },
+      { "id": "d", "label": "Error: payloads must be merged explicitly", "description": "Scatter-Gather requires a transform after it" }
+    ],
+    "explanation": "Scatter-Gather returns an object where each key is the route index (\"0\", \"1\", etc.) and each value is the full Mule message (payload + attributes). You need a Transform Message after Scatter-Gather to merge these into your desired format, e.g., `payload.\"0\".payload ++ payload.\"1\".payload`.",
+    "timeLimitSeconds": 45
+  },
+  {
+    "title": "API-Led Layer Assignment",
+    "slug": "arch-api-led-layers",
+    "category": "architecture",
+    "type": "multi-select",
+    "difficulty": "Medium",
+    "tags": ["api-led-connectivity"],
+    "mcdObjectives": ["mcd1-describe-purpose-of-api-led", "mcd2-design-integration-solutions"],
+    "scenario": "In an API-led architecture for an e-commerce platform, which of the following belong in the PROCESS layer?",
+    "options": [
+      { "id": "a", "label": "Order Fulfillment API", "description": "Orchestrates inventory check, payment, and shipping", "isCorrect": true },
+      { "id": "b", "label": "SAP Inventory API", "description": "Wraps the SAP system for inventory queries" },
+      { "id": "c", "label": "Mobile Shopping API", "description": "Tailored API for the mobile app experience" },
+      { "id": "d", "label": "Customer 360 API", "description": "Aggregates customer data from CRM, orders, and support tickets", "isCorrect": true },
+      { "id": "e", "label": "Salesforce CRM API", "description": "Wraps Salesforce for customer record access" },
+      { "id": "f", "label": "Payment Processing API", "description": "Wraps the Stripe/PayPal payment gateway" }
+    ],
+    "explanation": "Process layer APIs orchestrate business logic across multiple systems. Order Fulfillment orchestrates inventory + payment + shipping. Customer 360 aggregates from CRM + orders + support. System layer APIs (SAP Inventory, Salesforce CRM, Payment Processing) wrap individual systems. Experience layer APIs (Mobile Shopping) are tailored for a specific consumer channel.",
+    "timeLimitSeconds": 60
+  },
+  {
+    "title": "Point-to-Point Anti-Pattern",
+    "slug": "arch-point-to-point",
+    "category": "architecture",
+    "type": "multiple-choice",
+    "difficulty": "Easy",
+    "tags": ["api-led-connectivity"],
+    "mcdObjectives": ["mcd1-describe-purpose-of-api-led"],
+    "scenario": "A company has 5 applications each directly connected to 4 backend systems, creating 20 point-to-point integrations. What is the primary problem this causes?",
+    "options": [
+      { "id": "a", "label": "Performance — too many network hops", "description": "Direct connections are actually faster" },
+      { "id": "b", "label": "Maintenance — changing one system requires updating all connected apps", "description": "Tight coupling means changes ripple everywhere", "isCorrect": true },
+      { "id": "c", "label": "Security — direct connections are less secure", "description": "Direct connections can be secured equally well" },
+      { "id": "d", "label": "Cost — direct connections are more expensive", "description": "The infrastructure cost is the main concern" }
+    ],
+    "explanation": "Point-to-point creates tight coupling: when a backend system changes its API, every connected application must be updated. With 20 integrations, this becomes an exponentially growing maintenance burden. API-led connectivity introduces reusable System and Process APIs as intermediaries, so a backend change only requires updating one System API.",
+    "timeLimitSeconds": 30
+  },
+  {
+    "title": "Microservices to API-Led",
+    "slug": "arch-microservices-mapping",
+    "category": "architecture",
+    "type": "ordering",
+    "difficulty": "Hard",
+    "tags": ["api-led-connectivity"],
+    "mcdObjectives": ["mcd2-design-integration-solutions"],
+    "scenario": "A hospital needs to: (1) receive patient data from an HL7 feed, (2) enrich it with insurance info from a SOAP service, (3) validate the data, (4) store it in an EHR system, and (5) send a notification to the care team. Order the APIs from System → Process → Experience layer.",
+    "options": [
+      { "id": "a", "label": "HL7 Receiver System API", "description": "Wraps the HL7 feed as a reusable API" },
+      { "id": "b", "label": "Insurance Lookup System API", "description": "Wraps the SOAP insurance service" },
+      { "id": "c", "label": "EHR Writer System API", "description": "Wraps the EHR system for record creation" },
+      { "id": "d", "label": "Patient Admission Process API", "description": "Orchestrates: receive → enrich → validate → store → notify" },
+      { "id": "e", "label": "Care Team Notification Experience API", "description": "Delivers notifications to the care team portal" }
+    ],
+    "correctOrder": ["a", "b", "c", "d", "e"],
+    "explanation": "System APIs (a, b, c) wrap individual systems. The Process API (d) orchestrates the business flow. The Experience API (e) delivers to the end consumer. This layering means the HL7 and SOAP system APIs can be reused by other processes, the Process API encapsulates business logic, and the Experience API can be tailored for different channels.",
+    "timeLimitSeconds": 60
+  },
+  {
+    "title": "Try Scope vs On Error Continue",
+    "slug": "errors-try-vs-continue",
+    "category": "errors",
+    "type": "multiple-choice",
+    "difficulty": "Easy",
+    "tags": ["error-handling", "try"],
+    "mcdObjectives": ["mcd1-describe-error-handling"],
+    "scenario": "A flow calls two external APIs sequentially. If the first API fails, the flow should skip it and still call the second API. Which error handling approach is correct?",
+    "options": [
+      { "id": "a", "label": "Wrap the first API call in a Try scope with On Error Continue", "description": "Catches the error and lets the flow continue", "isCorrect": true },
+      { "id": "b", "label": "Add On Error Propagate at the flow level", "description": "Catches the error and re-throws it" },
+      { "id": "c", "label": "Add On Error Continue at the flow level", "description": "Catches errors from both API calls" },
+      { "id": "d", "label": "Use Until Successful on the first API call", "description": "Retries until it works" }
+    ],
+    "explanation": "A Try scope with On Error Continue around the first API call catches the error and allows the flow to continue to the second call. On Error Propagate would re-throw the error. Flow-level On Error Continue would catch errors from BOTH calls, not just the first. Until Successful retries rather than skipping.",
+    "timeLimitSeconds": 30
+  },
+  {
+    "title": "Error Type Identification",
+    "slug": "errors-type-identification",
+    "category": "errors",
+    "type": "multiple-choice",
+    "difficulty": "Medium",
+    "tags": ["error-handling"],
+    "mcdObjectives": ["mcd2-error-handling-strategies"],
+    "scenario": "A flow makes an HTTP request to a partner API. The request succeeds (HTTP 200) but the response body is malformed JSON that the subsequent Transform Message cannot parse. What error type is thrown?",
+    "options": [
+      { "id": "a", "label": "HTTP:CONNECTIVITY", "description": "The HTTP connection failed" },
+      { "id": "b", "label": "HTTP:BAD_REQUEST", "description": "The request was invalid" },
+      { "id": "c", "label": "MULE:EXPRESSION", "description": "A DataWeave expression failed during transformation", "isCorrect": true },
+      { "id": "d", "label": "HTTP:PARSING", "description": "The HTTP connector couldn't parse the response" }
+    ],
+    "explanation": "The HTTP request succeeds (200 OK), so no HTTP error is thrown. The problem occurs in the Transform Message when DataWeave tries to parse the malformed JSON — this throws a MULE:EXPRESSION error (or more specifically, a DataWeave parsing error that maps to the EXPRESSION error type). The HTTP connector itself doesn't validate the response body format.",
+    "timeLimitSeconds": 45
+  },
+  {
+    "title": "Global vs Flow Error Handler",
+    "slug": "errors-global-vs-flow",
+    "category": "errors",
+    "type": "multiple-choice",
+    "difficulty": "Hard",
+    "tags": ["error-handling"],
+    "mcdObjectives": ["mcd2-error-handling-strategies"],
+    "scenario": "A Mule application has a global error handler that returns a generic 500 error. Flow A has its own On Error Propagate that returns a custom 400 error for validation failures. When Flow A's validation fails, what does the caller receive?",
+    "options": [
+      { "id": "a", "label": "400 with the custom error from Flow A's handler", "description": "The flow-level handler runs and its response is returned", "isCorrect": true },
+      { "id": "b", "label": "500 from the global handler", "description": "The global handler overrides the flow handler" },
+      { "id": "c", "label": "400 then 500 — both handlers run", "description": "Both handlers execute in sequence" },
+      { "id": "d", "label": "No response — On Error Propagate does not send responses", "description": "Propagate re-throws without responding" }
+    ],
+    "explanation": "Flow-level error handlers take precedence over global handlers. When Flow A's validation fails, its On Error Propagate handler runs first. Even though it 'propagates' the error, it has already set the response (400 with custom body). The global handler only catches errors that no flow-level handler matched. The caller receives Flow A's custom 400 response.",
+    "timeLimitSeconds": 45
+  },
+  {
+    "title": "Retry Strategy Decision",
+    "slug": "errors-retry-decision",
+    "category": "errors",
+    "type": "multiple-choice",
+    "difficulty": "Medium",
+    "tags": ["error-handling", "until-successful"],
+    "mcdObjectives": ["mcd2-error-handling-strategies"],
+    "scenario": "An API call intermittently times out. The integration requirement says: retry up to 3 times with exponential backoff; if all retries fail, log the failure and continue processing the remaining records. Which combination is correct?",
+    "options": [
+      { "id": "a", "label": "Until Successful (3 retries) inside a Try scope with On Error Continue", "description": "Retry the call, and if all retries fail, catch the error and continue", "isCorrect": true },
+      { "id": "b", "label": "Try scope with On Error Continue containing 3 sequential HTTP Requests", "description": "Manually retry by duplicating the call" },
+      { "id": "c", "label": "Until Successful (3 retries) with On Error Propagate", "description": "Retry and then propagate the error" },
+      { "id": "d", "label": "For Each with 3 iterations of the HTTP Request", "description": "Loop through the call 3 times" }
+    ],
+    "explanation": "Until Successful handles the retry logic (including exponential backoff configuration). Wrapping it in a Try scope with On Error Continue means that if all retries are exhausted, the error is caught and the flow continues to the next record. Option C would retry but then fail the entire flow. Options B and D are manual retry anti-patterns.",
+    "timeLimitSeconds": 45
+  },
+  {
+    "title": "Will This Compile? — Null Coalescing",
+    "slug": "predict-null-coalescing",
+    "category": "predict",
+    "type": "multiple-choice",
+    "difficulty": "Medium",
+    "tags": ["dataweave"],
+    "mcdObjectives": ["mcd1-describe-dataweave-basics", "mcd2-dataweave-transformations"],
+    "scenario": "Given this DataWeave:\n```dataweave\n%dw 2.0\noutput application/json\nvar user = {name: \"Bob\", email: null}\n---\n{\n  display: user.name default \"Anonymous\",\n  contact: user.email default \"no-email\",\n  phone: user.phone default \"no-phone\"\n}\n```\nWhat is the output?",
+    "options": [
+      { "id": "a", "label": "{\"display\": \"Bob\", \"contact\": \"no-email\", \"phone\": \"no-phone\"}", "description": "name is kept, null email and missing phone both use defaults", "isCorrect": true },
+      { "id": "b", "label": "{\"display\": \"Bob\", \"contact\": null, \"phone\": \"no-phone\"}", "description": "null is not replaced by default" },
+      { "id": "c", "label": "Error: user.phone does not exist", "description": "Accessing a missing key throws" },
+      { "id": "d", "label": "{\"display\": \"Bob\", \"contact\": \"no-email\", \"phone\": null}", "description": "Missing key returns null, not the default" }
+    ],
+    "explanation": "In DataWeave, `default` replaces both `null` values and missing keys. `user.name` is \"Bob\" (not null, so default doesn't apply). `user.email` is explicitly null, so the default \"no-email\" applies. `user.phone` is a missing key, which evaluates to null, so the default \"no-phone\" applies. DataWeave does NOT throw on missing keys — it returns null.",
+    "timeLimitSeconds": 45
+  }
+]

@@ -145,3 +145,61 @@ export interface CoinTransaction {
   description: string;
   createdAt: string;
 }
+
+// ── MuleSoft Lab puzzles ─────────────────────────────────────────────────────
+
+export interface PuzzleOption {
+  id: string;
+  label: string;
+  description?: string;
+}
+
+export interface PuzzleSummary {
+  _id: string;
+  title: string;
+  slug: string;
+  category: string;
+  type: string;
+  difficulty: string;
+  tags: string[];
+  mcdObjectives: string[];
+  timeLimitSeconds: number;
+}
+
+export interface Puzzle extends PuzzleSummary {
+  scenario: string;
+  options: PuzzleOption[];
+  flow?: import("@dwcode/shared").FlowDefinition;
+  explanation?: string;
+}
+
+export interface PuzzleSubmitResult {
+  correct: boolean;
+  points: number;
+  explanation: string;
+  correctAnswer?: string[];
+}
+
+export interface PuzzleProgressEntry {
+  puzzleId: string;
+  solved: boolean;
+  attempts: number;
+  firstAttempt: boolean;
+  earnedPoints: number;
+  solvedAt?: string;
+}
+
+export interface PuzzleProgressSummary {
+  progress: PuzzleProgressEntry[];
+  solved: number;
+  totalPoints: number;
+}
+
+export interface McdObjectiveReadiness {
+  id: string;
+  exam: "MCD1" | "MCD2";
+  label: string;
+  description: string;
+  total: number;
+  solved: number;
+}
