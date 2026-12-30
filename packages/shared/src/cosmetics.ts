@@ -35,7 +35,7 @@ export interface Cosmetic {
   token: string;
 }
 
-const SKIN_RARITY: Record<ThemeSkin["category"], Rarity> = { Free: "common", Classic: "rare", Vivid: "epic", Premium: "legendary" };
+const SKIN_RARITY: Record<ThemeSkin["category"], Rarity> = { Free: "common", Classic: "rare", Vivid: "epic", Premium: "legendary", Seasonal: "common" };
 
 const ACCENTS: Cosmetic[] = THEME_SKINS.map((s) => ({
   id: s.id, slot: "accent", name: s.name, description: s.description, cost: s.cost, rarity: SKIN_RARITY[s.category], token: s.id,

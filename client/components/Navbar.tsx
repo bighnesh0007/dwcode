@@ -39,6 +39,7 @@ const MORE_GROUPS: { title: string; links: { href: string; label: string }[] }[]
       { href: "/interview", label: "Interview mode" },
       { href: "/debugging", label: "Debugging arena" },
       { href: "/certification", label: "Certification prep" },
+      { href: "/mulesoft-lab", label: "MuleSoft Lab (Beta)" },
     ],
   },
   {
