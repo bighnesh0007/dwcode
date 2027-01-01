@@ -45,7 +45,7 @@ export class PuzzleService {
     const options = (puzzle.options ?? []) as unknown as OptionDoc[];
 
     let correct = false;
-    if (puzzle.type === "ordering") {
+    if (puzzle.type === "ordering" || puzzle.type === "drag-drop") {
       correct = JSON.stringify(answer) === JSON.stringify(puzzle.correctOrder);
     } else if (puzzle.type === "multi-select") {
       const correctIds = options.filter((o) => o.isCorrect).map((o) => o.id).sort();
@@ -64,7 +64,7 @@ export class PuzzleService {
       explanation: puzzle.explanation,
       correctAnswer: correct
         ? undefined
-        : puzzle.type === "ordering"
+        : puzzle.type === "ordering" || puzzle.type === "drag-drop"
           ? puzzle.correctOrder
           : options.filter((o) => o.isCorrect).map((o) => o.id),
     };

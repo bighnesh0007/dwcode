@@ -369,5 +369,86 @@
     ],
     "explanation": "In DataWeave, `default` replaces both `null` values and missing keys. `user.name` is \"Bob\" (not null, so default doesn't apply). `user.email` is explicitly null, so the default \"no-email\" applies. `user.phone` is a missing key, which evaluates to null, so the default \"no-phone\" applies. DataWeave does NOT throw on missing keys — it returns null.",
     "timeLimitSeconds": 45
+  },
+  {
+    "title": "Build an HTTP API Flow",
+    "slug": "dragdrop-http-api-flow",
+    "category": "flow-builder",
+    "type": "drag-drop",
+    "difficulty": "Easy",
+    "tags": ["http", "transform", "logger"],
+    "mcdObjectives": ["mcd1-build-basic-flows"],
+    "scenario": "Build a Mule flow that receives an HTTP request, transforms the payload with DataWeave, and logs the result. Drag the connectors into the correct order.",
+    "options": [
+      { "id": "n1", "label": "HTTP Listener" },
+      { "id": "n2", "label": "Transform Message" },
+      { "id": "n3", "label": "Logger" }
+    ],
+    "correctOrder": ["n1", "n2", "n3"],
+    "flow": {
+      "nodes": [
+        { "id": "n3", "connectorId": "logger", "label": "Logger" },
+        { "id": "n1", "connectorId": "http-listener", "label": "HTTP Listener" },
+        { "id": "n2", "connectorId": "transform-message", "label": "Transform Message" }
+      ]
+    },
+    "explanation": "A basic API flow starts with an HTTP Listener (the entry point), followed by a Transform Message to shape the data, and ends with a Logger to record the output. This is the most common flow pattern in MuleSoft.",
+    "timeLimitSeconds": 30
+  },
+  {
+    "title": "Database-to-API Integration",
+    "slug": "dragdrop-db-to-api",
+    "category": "flow-builder",
+    "type": "drag-drop",
+    "difficulty": "Medium",
+    "tags": ["scheduler", "database", "transform", "http-request"],
+    "mcdObjectives": ["mcd1-build-basic-flows", "mcd1-identify-connector-types"],
+    "scenario": "Build a flow that polls a database every 10 minutes, transforms the results, and sends them to an external REST API. Drag the connectors into the correct order.",
+    "options": [
+      { "id": "n1", "label": "Scheduler" },
+      { "id": "n2", "label": "Database" },
+      { "id": "n3", "label": "Transform Message" },
+      { "id": "n4", "label": "HTTP Request" }
+    ],
+    "correctOrder": ["n1", "n2", "n3", "n4"],
+    "flow": {
+      "nodes": [
+        { "id": "n3", "connectorId": "transform-message", "label": "Transform Message" },
+        { "id": "n1", "connectorId": "scheduler", "label": "Scheduler" },
+        { "id": "n4", "connectorId": "http-request", "label": "HTTP Request" },
+        { "id": "n2", "connectorId": "database", "label": "Database", "operation": "Select" }
+      ]
+    },
+    "explanation": "A polling integration starts with a Scheduler (triggers every N minutes), then a Database connector to query for new records, a Transform Message to map the data to the API's expected format, and finally an HTTP Request to POST the data to the external API.",
+    "timeLimitSeconds": 45
+  },
+  {
+    "title": "Salesforce Sync Pipeline",
+    "slug": "dragdrop-salesforce-sync",
+    "category": "flow-builder",
+    "type": "drag-drop",
+    "difficulty": "Hard",
+    "tags": ["http", "transform", "salesforce", "logger", "choice"],
+    "mcdObjectives": ["mcd1-build-basic-flows", "mcd2-implement-error-handling"],
+    "scenario": "Build a flow that receives an HTTP request with customer data, checks if the customer already exists (using Choice Router), transforms the payload for Salesforce, upserts the record, and logs the result. Drag the connectors into the correct order.",
+    "options": [
+      { "id": "n1", "label": "HTTP Listener" },
+      { "id": "n2", "label": "Choice Router" },
+      { "id": "n3", "label": "Transform Message" },
+      { "id": "n4", "label": "Salesforce" },
+      { "id": "n5", "label": "Logger" }
+    ],
+    "correctOrder": ["n1", "n2", "n3", "n4", "n5"],
+    "flow": {
+      "nodes": [
+        { "id": "n4", "connectorId": "salesforce", "label": "Salesforce", "operation": "Upsert" },
+        { "id": "n2", "connectorId": "choice", "label": "Choice Router" },
+        { "id": "n5", "connectorId": "logger", "label": "Logger" },
+        { "id": "n1", "connectorId": "http-listener", "label": "HTTP Listener" },
+        { "id": "n3", "connectorId": "transform-message", "label": "Transform Message" }
+      ]
+    },
+    "explanation": "The flow starts with an HTTP Listener to receive customer data. A Choice Router evaluates conditions (e.g., does the customer exist?). Transform Message maps the data to Salesforce's schema. The Salesforce connector upserts the record (insert or update). Finally, a Logger records the outcome. This is a typical API-led integration pattern.",
+    "timeLimitSeconds": 60
   }
 ]
