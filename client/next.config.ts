@@ -49,6 +49,10 @@ const nextConfig: NextConfig = {
   },
 
   outputFileTracingRoot: workspaceRoot,
+
+  experimental: {
+    agentUpgrade: "security",
+  },
 };
 
 export default nextConfig;
