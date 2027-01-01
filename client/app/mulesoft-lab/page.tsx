@@ -125,6 +125,11 @@ export default function MuleSoftLabPage() {
             <Lightbulb className="w-3.5 h-3.5 mr-1.5" /> Suggest a Puzzle
           </Badge>
         </Link>
+        <Link href="/mulesoft-lab/playground">
+          <Badge variant="outline" className="px-3 py-1.5 text-sm cursor-pointer hover:bg-muted border-primary/30">
+            <Workflow className="w-3.5 h-3.5 mr-1.5" /> Flow Playground
+          </Badge>
+        </Link>
       </div>
 
       <div className="border rounded-lg p-6 bg-muted/30 space-y-3">

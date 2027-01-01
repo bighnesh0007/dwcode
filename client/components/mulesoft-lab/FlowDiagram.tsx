@@ -43,7 +43,7 @@ export function FlowDiagram({ flow, highlightNodeId, highlightColor = "red", cla
   );
 }
 
-function ProcessorCard({
+export function ProcessorCard({
   node,
   size = "md",
   className,
