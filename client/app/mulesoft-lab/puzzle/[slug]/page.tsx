@@ -55,12 +55,13 @@ export default function PuzzlePage() {
   }, [timerActive, timer]);
 
   const isOrdering = puzzle?.type === "ordering";
+  const isDragDrop = puzzle?.type === "drag-drop";
   const isMultiSelect = puzzle?.type === "multi-select";
 
   const toggleOption = useCallback(
     (id: string) => {
       if (result) return;
-      if (isOrdering) {
+      if (isOrdering || isDragDrop) {
         setSelected((prev) =>
           prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
         );
@@ -72,7 +73,7 @@ export default function PuzzlePage() {
         setSelected([id]);
       }
     },
-    [result, isOrdering, isMultiSelect],
+    [result, isOrdering, isDragDrop, isMultiSelect],
   );
 
   const removeFromOrder = useCallback(
@@ -175,7 +176,7 @@ export default function PuzzlePage() {
       </Card>
 
       {/* Ordering: show selected order */}
-      {isOrdering && !puzzle.flow && selected.length > 0 && (
+      {(isOrdering || isDragDrop) && !puzzle.flow && selected.length > 0 && (
         <div className="space-y-2">
           <p className="text-sm font-medium text-muted-foreground">Your order:</p>
           <div className="flex flex-wrap gap-2">
@@ -202,8 +203,8 @@ export default function PuzzlePage() {
         </div>
       )}
 
-      {/* Flow Builder for ordering puzzles with flow data */}
-      {isOrdering && puzzle.flow && (
+      {/* Flow Builder for ordering/drag-drop puzzles with flow data */}
+      {(isOrdering || isDragDrop) && puzzle.flow && (
         <FlowBuilder
           palette={puzzle.flow.nodes as unknown as FlowNode[]}
           value={selected}
@@ -214,7 +215,7 @@ export default function PuzzlePage() {
       )}
 
       {/* Options (for non-flow-builder puzzles) */}
-      <div className={cn("grid gap-2", isOrdering && puzzle.flow && "hidden")}>
+      <div className={cn("grid gap-2", ((isOrdering || isDragDrop) && puzzle.flow) && "hidden")}>
         {puzzle.options.map((option) => {
           const isSelected = selected.includes(option.id);
           const isCorrectAnswer = result?.correctAnswer?.includes(option.id);
